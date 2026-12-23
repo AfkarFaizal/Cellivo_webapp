@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { authFetch, checkHealth, clearSession, getAuthProfile, hasSession, loginUser, logoutUser, registerUser, saveSession } from '../lib/api';
 import styles from './page.module.css';
-import BrandSettings from './BrandSettings';
 
 // Sidebar menu (SRS 4.1 / Figure 10.6)
 const NAV = [
@@ -254,7 +253,7 @@ function Dashboard({ user, onLogout }) {
         <section className={styles.aiSection}><div className={styles.aiHeading}><div><span className={styles.aiEyebrow}>BUSINESS INSIGHTS</span><h2>AI Suggestions</h2></div>
           <span className={styles.fixedPeriod}>Uses fixed M-2 / M-1 / Current months</span></div>
           {summaryLoading ? <p className={styles.empty}>Loading monthly business history…</p> : <Suggestions months={summary?.monthlyHistory} />}</section>
-      </> : page === 'Settings' ? <BrandSettings user={user} /> : <article className={styles.card}><h3>{page}</h3><p className={styles.empty}>This module is not built yet.</p></article>}
+      </> : <article className={styles.card}><h3>{page}</h3><p className={styles.empty}>This module is not built yet.</p></article>}
     </main>
     <nav className={styles.tabbar} aria-label="Quick">{TABS.map(([label, target]) => <button key={label} className={page === target ? styles.tabActive : ''} onClick={() => go(target === 'Dashboard' ? 'Overview' : target)}>{target === 'Dashboard' ? 'Home' : label}</button>)}
       <button className={menuOpen ? styles.tabActive : ''} onClick={() => setMenuOpen(!menuOpen)}>More</button></nav>
