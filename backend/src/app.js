@@ -12,6 +12,7 @@ import rolesRoutes from './modules/roles/roles.routes.js';
 import branchesRoutes from './modules/branches/branches.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
 import customerRoutes from './modules/customers/customers.routes.js';
+import brandRoutes from './modules/settings/brand.routes.js';
 
 export function createApp() {
   const app = express();
@@ -19,7 +20,7 @@ export function createApp() {
 
   app.use(helmet());
   app.use(cors({ origin: config.clientUrl, credentials: true }));
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '100kb' }));
   if (config.isDev) app.use(morgan('dev'));
 
@@ -45,6 +46,7 @@ export function createApp() {
   app.use('/api/branches', branchesRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/customers', customerRoutes);
+  app.use('/api/settings', brandRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
