@@ -186,6 +186,7 @@ function Dashboard({ user, onLogout }) {
   const [customerUnavailable, setCustomerUnavailable] = useState(false);
   const firstName = titleCase(user.name.split(' ')[0]);
   const range = getRange(period, customRange);
+  const customRangeValid = period !== 'custom' || Boolean(customRange.start && customRange.end && customRange.start <= customRange.end);
 
   useEffect(() => {
     checkHealth().then((h) => setDbOnline(h.database?.readyState === 1)).catch(() => setDbOnline(false));
@@ -193,7 +194,7 @@ function Dashboard({ user, onLogout }) {
 
   useEffect(() => {
     let active = true;
-    if (period === 'custom' && (!customRange.start || !customRange.end || customRange.start > customRange.end)) {
+    if (!customRangeValid) {
       return () => { active = false; };
     }
     const query = new URLSearchParams({ startDate: range.start, endDate: range.end });
@@ -202,15 +203,16 @@ function Dashboard({ user, onLogout }) {
       .catch(() => { if (active) setSummary(null); })
       .finally(() => { if (active) setSummaryLoading(false); });
     return () => { active = false; };
-  }, [period, customRange.start, customRange.end, range.start, range.end]);
+  }, [period, customRange.start, customRange.end, range.start, range.end, customRangeValid]);
 
   useEffect(() => {
     let active = true;
+    if (!customRangeValid) return () => { active = false; };
     const query = new URLSearchParams({ startDate: range.start, endDate: range.end });
     authFetch(`/customers?${query}`).then((result) => { if (active) setCustomerCount(result.count ?? result.data?.length ?? 0); })
       .catch(() => { if (active) setCustomerUnavailable(true); });
     return () => { active = false; };
-  }, [range.start, range.end]);
+  }, [range.start, range.end, customRangeValid]);
 
   const go = (target) => { setPage(target); setMenuOpen(false); };
   const isOverview = page === 'Overview' || page === 'Dashboard';
@@ -235,11 +237,11 @@ function Dashboard({ user, onLogout }) {
           <a className={styles.pill} href="https://support.cellivo.com" target="_blank" rel="noreferrer">Support</a></div></header>
       {isOverview ? <>
         <section className={styles.overviewIntro}><div><span className={styles.overviewEyebrow}>{today()}</span><h2>{greeting()}, {firstName}</h2><p>Your shop at a glance.</p></div>
-          <div className={styles.periodControl}><label htmlFor="overview-period">Date range</label><select id="overview-period" value={period} onChange={(e) => { setSummaryLoading(e.target.value !== 'custom'); setPeriod(e.target.value); }}>
+          <div className={styles.periodControl}><label htmlFor="overview-period">Date range</label><select id="overview-period" value={period} onChange={(e) => { setSummary(null); setCustomerCount(null); setCustomerUnavailable(false); setSummaryLoading(e.target.value !== 'custom'); setPeriod(e.target.value); }}>
             <option value="today">Today</option><option value="month">1 Month</option><option value="threeMonths">3 Months</option><option value="all">All Time</option><option value="custom">Custom range</option>
           </select></div></section>
-        {period === 'custom' && <div className={styles.dateFields}><label>Start date<input type="date" value={customRange.start} onChange={(e) => { const next = { ...customRange, start: e.target.value }; setSummaryLoading(Boolean(next.start && next.end && next.start <= next.end)); setCustomRange(next); }} /></label>
-          <label>End date<input type="date" value={customRange.end} onChange={(e) => { const next = { ...customRange, end: e.target.value }; setSummaryLoading(Boolean(next.start && next.end && next.start <= next.end)); setCustomRange(next); }} /></label>
+        {period === 'custom' && <div className={styles.dateFields}><label>Start date<input type="date" value={customRange.start} onChange={(e) => { const next = { ...customRange, start: e.target.value }; const valid = Boolean(next.start && next.end && next.start <= next.end); setSummary(null); setCustomerCount(null); setCustomerUnavailable(false); setSummaryLoading(valid); setCustomRange(next); }} /></label>
+          <label>End date<input type="date" value={customRange.end} onChange={(e) => { const next = { ...customRange, end: e.target.value }; const valid = Boolean(next.start && next.end && next.start <= next.end); setSummary(null); setCustomerCount(null); setCustomerUnavailable(false); setSummaryLoading(valid); setCustomRange(next); }} /></label>
           {customRange.start && customRange.end && customRange.start > customRange.end && <span role="alert">Start date must be before end date.</span>}</div>}
         <section className={styles.stats}>
           <Kpi label="Revenue / Today’s Sales" value={summaryLoading ? '…' : money(summary?.revenue)} helper="Sales in selected period" target="Sales" go={go} />
@@ -247,7 +249,7 @@ function Dashboard({ user, onLogout }) {
           <Kpi label="Pending Payments" value={summaryLoading ? '…' : money(summary?.pendingPayments)} helper="Outstanding balance" target="Finance" go={go} />
           <Kpi label="Listed Products" value={summaryLoading ? '…' : count(summary?.listedProducts)} helper="Active catalog products" target="Inventory" go={go} />
           <Kpi label="Low Stock" value={summaryLoading ? '…' : count(summary?.lowStock)} helper="Items at or below reorder level" target="Inventory" go={go} />
-          <Kpi label="Customer Base" value={customerUnavailable ? '—' : customerCount === null ? '…' : customerCount.toLocaleString()} helper="Active customers" target="Customers" go={go} />
+          <Kpi label="Customer Base" value={!customRangeValid || customerUnavailable ? '—' : customerCount === null ? '…' : customerCount.toLocaleString()} helper="Active customers" target="Customers" go={go} />
         </section>
         <section className={styles.aiSection}><div className={styles.aiHeading}><div><span className={styles.aiEyebrow}>BUSINESS INSIGHTS</span><h2>AI Suggestions</h2></div>
           <span className={styles.fixedPeriod}>Uses fixed M-2 / M-1 / Current months</span></div>
@@ -291,5 +293,6 @@ function getRange(period, custom) {
   if (period === 'threeMonths') start.setMonth(start.getMonth() - 3);
   if (period === 'all') start.setFullYear(2000, 0, 1);
   if (period === 'custom') return { start: custom.start, end: custom.end };
-  return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) };
+  const dateOnly = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return { start: dateOnly(start), end: dateOnly(end) };
 }
