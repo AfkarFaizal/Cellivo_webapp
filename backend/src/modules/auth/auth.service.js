@@ -71,7 +71,7 @@ export async function describeUser(user) {
     email: user.email,
     phone: user.phone,
     shopName: tenant?.name ?? '',
-    tenant: tenant && { _id: tenant._id, name: tenant.name, status: tenant.status, currency: tenant.currency, timezone: tenant.timezone, trialEndsAt: tenant.trialEndsAt },
+    tenant: tenant && { _id: tenant._id, name: tenant.name, status: tenant.status, currency: tenant.currency, timezone: tenant.timezone, trialEndsAt: tenant.trialEndsAt, brandSettings: tenant.brandSettings },
     role: role && { _id: role._id, key: role.key, name: role.name },
     permissions: role && { grid: role.grid, special: role.special, discountLimitPercent: user.discountLimit ?? role.discountLimitPercent },
     branchIds: user.branchIds,
