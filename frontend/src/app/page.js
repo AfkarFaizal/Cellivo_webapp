@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { checkHealth, clearSession, getAuthProfile, hasSession, loginUser, logoutUser, registerUser, saveSession } from '../lib/api';
 import styles from './page.module.css';
 import BrandSettings from './BrandSettings';
@@ -175,7 +176,7 @@ function Login({ onLogin }) {
 function Brand({ brand, shopName }) {
   const name = brand?.brandName || shopName || 'Mobixa';
   return <span className={styles.logo} aria-label={name}>
-    {brand?.logoDataUrl ? <img className={styles.brandLogoImage} src={brand.logoDataUrl} alt="" /> : <span className={styles.brandMark}>{name.slice(0, 1).toUpperCase()}</span>}
+    {brand?.logoDataUrl ? <Image className={styles.brandLogoImage} src={brand.logoDataUrl} width={30} height={30} unoptimized alt="" /> : <span className={styles.brandMark}>{name.slice(0, 1).toUpperCase()}</span>}
     <span>{name}</span>
   </span>;
 }

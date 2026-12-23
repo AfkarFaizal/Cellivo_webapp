@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { authFetch } from '../lib/api';
 import { brandThemeStyle, mergeBrandTemplate } from '../lib/branding';
 import styles from './page.module.css';
@@ -61,7 +62,7 @@ export default function BrandSettings({ user, onSaved }) {
           <label>Tagline<input maxLength={180} value={brand.tagline} onChange={(e) => set('tagline', e.target.value)} /></label>
           <label>Footer text<textarea maxLength={300} value={brand.footerText} onChange={(e) => set('footerText', e.target.value)} rows={2} /></label>
           <label>Logo (PNG, JPEG, WebP; max 512 KB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImage('logoDataUrl', e.target.files?.[0], 512 * 1024)} /></label>
-          {brand.logoDataUrl && <div className={styles.uploadRow}><img className={styles.logoPreview} src={brand.logoDataUrl} alt="Tenant logo preview" /><button type="button" className={styles.textButton} onClick={() => set('logoDataUrl', '')}>Remove logo</button></div>}
+          {brand.logoDataUrl && <div className={styles.uploadRow}><Image className={styles.logoPreview} src={brand.logoDataUrl} width={50} height={50} unoptimized alt="Tenant logo preview" /><button type="button" className={styles.textButton} onClick={() => set('logoDataUrl', '')}>Remove logo</button></div>}
         </fieldset>
 
         <fieldset className={styles.brandFieldset}><legend>Colors and font</legend>
@@ -101,7 +102,7 @@ export default function BrandSettings({ user, onSaved }) {
 }
 
 function BrandPreview({ brand, title }) {
-  return <div className={styles.previewLogo}>{brand.logoDataUrl ? <img src={brand.logoDataUrl} alt={`${title} logo`} /> : <span className={styles.previewMark}>{title.slice(0, 1).toUpperCase()}</span>}<strong>{title}</strong></div>;
+  return <div className={styles.previewLogo}>{brand.logoDataUrl ? <Image src={brand.logoDataUrl} width={24} height={24} unoptimized alt="" /> : <span className={styles.previewMark}>{title.slice(0, 1).toUpperCase()}</span>}<strong>{title}</strong></div>;
 }
 
 function DocumentPreview({ type, brand, title, sms, style }) {
@@ -112,7 +113,7 @@ function DocumentPreview({ type, brand, title, sms, style }) {
     <header><BrandPreview brand={brand} title={title} /><div>{brand.letterhead.address && <span>{brand.letterhead.address}</span>}{brand.letterhead.phone && <span>{brand.letterhead.phone}</span>}{brand.letterhead.email && <span>{brand.letterhead.email}</span>}</div></header>
     <h3>{heading}</h3><p className={styles.paperTagline}>{brand.tagline}</p>
     {hr ? <p>This letter confirms employment with {title}. The terms and conditions are set out below.</p> : <><div className={styles.paperRow}><span>{receipt ? 'Sample item' : 'Product / service'}</span><strong>Rs 12,500</strong></div><div className={styles.paperRow}><span>Total</span><strong>Rs 12,500</strong></div></>}
-    {(brand.signature.name || brand.signature.imageDataUrl || brand.signature.sealDataUrl) && <div className={styles.signoff}>{brand.signature.imageDataUrl && <img src={brand.signature.imageDataUrl} alt="Signature" />}{brand.signature.sealDataUrl && <img src={brand.signature.sealDataUrl} alt="Seal" />}<span>{brand.signature.name}</span></div>}
+    {(brand.signature.name || brand.signature.imageDataUrl || brand.signature.sealDataUrl) && <div className={styles.signoff}>{brand.signature.imageDataUrl && <Image src={brand.signature.imageDataUrl} width={52} height={42} unoptimized alt="Signature" />}{brand.signature.sealDataUrl && <Image src={brand.signature.sealDataUrl} width={52} height={42} unoptimized alt="Seal" />}<span>{brand.signature.name}</span></div>}
     <footer>{(receipt && brand.documentOverrides.receiptFooter) || brand.footerText || 'Thank you for your business.'}</footer>
   </article>;
 }

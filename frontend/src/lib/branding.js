@@ -24,22 +24,38 @@ function readableText(background) {
 }
 function tint(color) { return hexOf(mix(rgb(color), [255, 255, 255], 0.9)); }
 function hover(color) { return hexOf(mix(rgb(color), [0, 0, 0], 0.14)); }
+function accessibleFocus(color) {
+  let candidate = color;
+  for (let amount = 0.12; amount <= 0.72 && contrast(candidate, '#ffffff') < 3; amount += 0.12) candidate = hexOf(mix(rgb(color), [0, 0, 0], amount));
+  return contrast(candidate, '#ffffff') >= 3 ? candidate : '#111827';
+}
 
 export function brandThemeStyle(brand = {}) {
   const primary = validHex(brand.colors?.primary, DEFAULT_PRIMARY);
   const secondary = validHex(brand.colors?.secondary, DEFAULT_SECONDARY);
+  const primaryHover = hover(primary);
+  const secondaryHover = hover(secondary);
   const font = brand.fontFamily === 'poppins' ? 'Poppins, ' : '';
   return {
     '--brand-primary': primary,
     '--brand-secondary': secondary,
-    '--brand-primary-hover': hover(primary),
-    '--brand-secondary-hover': hover(secondary),
+    '--brand-primary-hover': primaryHover,
+    '--brand-secondary-hover': secondaryHover,
     '--brand-surface-tint': tint(primary),
     '--brand-secondary-tint': tint(secondary),
     '--brand-on-primary': readableText(primary),
     '--brand-on-secondary': readableText(secondary),
-    '--brand-focus-ring': `0 0 0 3px ${hexOf(mix(rgb(primary), [255, 255, 255], 0.45))}`,
+    '--brand-on-primary-hover': readableText(primaryHover),
+    '--brand-on-secondary-hover': readableText(secondaryHover),
+    '--brand-focus-color': accessibleFocus(primary),
+    '--brand-focus-ring': `0 0 0 3px ${accessibleFocus(primary)}`,
     '--brand-font-family': `${font}var(--font-jakarta), Inter, 'Segoe UI', Arial, sans-serif`,
+    '--brand': primary,
+    '--primary': primary,
+    '--primary-hover': primaryHover,
+    '--tint': tint(primary),
+    '--hero': primary,
+    '--focus': `0 0 0 3px ${accessibleFocus(primary)}`,
   };
 }
 

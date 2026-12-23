@@ -66,6 +66,7 @@
 
 .primary:hover {
   background: var(--brand-primary-hover);
+  color: var(--brand-on-primary-hover);
 }
 
 .primary:disabled {
@@ -270,7 +271,10 @@
 .app {
   min-height: 100vh;
   display: flex;
+  font-family: var(--brand-font-family, inherit);
 }
+.app a { color: var(--brand-secondary); }
+.app :focus-visible { box-shadow: var(--brand-focus-ring, var(--focus)); }
 
 .sidebar {
   width: 228px;
@@ -559,3 +563,62 @@
     color: var(--brand);
   }
 }
+.brandSettings { color: var(--body); }
+.brandSettingsHeading { margin: 4px 0 18px; }
+.brandSettingsHeading h2 { color: var(--heading); font-size: 22px; }
+.brandSettingsHeading p { color: var(--secondary); }
+.brandSettingsGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr); gap: 20px; align-items: start; }
+.brandSettingsForm { display: grid; gap: 13px; min-width: 0; }
+.brandFieldset { display: grid; gap: 11px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; }
+.brandFieldset legend { padding: 0 7px; color: var(--heading); font-size: 14px; font-weight: 800; }
+.brandFieldset label { display: grid; gap: 5px; color: var(--body); font-size: 12px; font-weight: 700; }
+.brandFieldset input:not([type='color']):not([type='file']), .brandFieldset textarea, .brandFieldset select { width: 100%; padding: 9px 11px; border: 1px solid var(--input-border); border-radius: 9px; color: var(--heading); background: #fff; font: inherit; font-weight: 500; }
+.brandFieldset input[type='file'] { width: 100%; font-size: 12px; }
+.brandFieldset input:focus-visible, .brandFieldset textarea:focus-visible, .brandFieldset select:focus-visible { outline: none; box-shadow: var(--brand-focus-ring, var(--focus)); }
+.paletteRow { display: flex; flex-wrap: wrap; gap: 7px; }
+.paletteButton { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--body); font-size: 11px; cursor: pointer; }
+.paletteButton span { width: 13px; height: 13px; border-radius: 50%; }
+.colorInput { display: flex; gap: 8px; }
+.colorInput input[type='color'] { width: 40px; height: 36px; padding: 3px; border: 1px solid var(--input-border); border-radius: 8px; background: white; }
+.colorInput input[type='text'] { flex: 1; min-width: 0; }
+.uploadRow { display: flex; align-items: center; gap: 12px; }
+.logoPreview { width: 50px; height: 50px; object-fit: contain; border: 1px solid var(--border); border-radius: 9px; }
+.textButton { border: 0; background: transparent; color: var(--brand-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
+.brandSaveRow { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.brandSaveRow [role='status'] { color: var(--secondary); font-size: 12px; }
+.brandLivePreview { position: sticky; top: 15px; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
+.previewTitle { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.previewTitle h3 { color: var(--heading); }
+.previewState { color: var(--secondary); font-size: 10px; }
+.previewTabs { display: flex; gap: 5px; overflow-x: auto; margin: 13px 0; }
+.previewTab, .previewTabActive { flex: 0 0 auto; padding: 6px 9px; border: 1px solid var(--border); border-radius: 999px; background: white; color: var(--secondary); font-size: 10px; font-weight: 700; cursor: pointer; }
+.previewTabActive { border-color: var(--brand-primary); color: var(--brand-on-primary); background: var(--brand-primary); }
+.chromePreview { display: grid; grid-template-columns: 112px 1fr; min-height: 205px; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: white; font-family: var(--brand-font-family); }
+.chromePreview aside { display: grid; align-content: start; gap: 11px; padding: 12px 8px; background: var(--brand-surface-tint); color: var(--brand-secondary); font-size: 9px; }
+.previewLogo { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--brand-secondary); font-size: 11px; }
+.previewLogo img { width: 24px; height: 24px; object-fit: contain; border-radius: 5px; background: white; }
+.previewMark { display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border-radius: 6px; background: var(--brand-secondary); color: var(--brand-on-secondary); font-weight: 800; }
+.previewLogo strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chromePreview aside button, .chromePreview header button { padding: 6px; border: 0; border-radius: 6px; background: var(--brand-primary); color: var(--brand-on-primary); font-size: 9px; text-align: left; }
+.chromeContent { padding: 12px; color: var(--body); }
+.chromeContent header { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 10px; font-weight: 700; }
+.chromeContent header button { text-align: center; }
+.chromeContent > p { margin: 9px 0; color: var(--secondary); font-size: 9px; }
+.chromeContent article { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 10px; }
+.chromeContent article b { color: var(--brand-primary); font-size: 15px; }
+.paperPreview { min-height: 280px; padding: 18px; border: 1px solid #dce2ec; border-top: 5px solid var(--brand-primary); background: white; color: #344054; font-family: var(--brand-font-family); font-size: 11px; box-shadow: 0 4px 12px rgba(16,24,40,.06); }
+.paperPreview > header { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.paperPreview > header > div { display: grid; text-align: right; color: var(--secondary); font-size: 9px; }
+.paperPreview h3 { margin: 16px 0 2px; color: var(--brand-secondary); }
+.paperTagline { color: var(--secondary); font-size: 10px; }
+.paperRow { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.paperPreview footer { margin-top: 15px; padding-top: 9px; border-top: 1px solid var(--border); color: var(--secondary); font-size: 9px; }
+.receiptPaper { width: min(100%, 270px); min-height: 300px; margin: auto; font-family: 'Courier New', monospace; }
+.signoff { display: flex; align-items: end; gap: 10px; margin-top: 16px; }
+.signoff img { width: 52px; height: 42px; object-fit: contain; }
+.signoff span { font-weight: 700; }
+.smsPreview { padding: 17px; border-radius: 14px; background: var(--brand-surface-tint); color: var(--body); font-family: var(--brand-font-family); }
+.smsPreview > span { color: var(--brand-secondary); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.smsPreview p { margin: 11px 0; padding: 13px; border: 1px solid var(--border); border-radius: 14px 14px 14px 3px; background: white; font-size: 13px; }
+.smsPreview small { color: var(--secondary); }
+@media (max-width: 920px) { .brandSettingsGrid { grid-template-columns: 1fr; }.brandLivePreview { position: static; } }
