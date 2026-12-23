@@ -13,8 +13,9 @@ export default function BrandSettings({ user }) {
   const save = async () => { setSaving(true); try { const r = await authFetch('/settings/brand', { method: 'PUT', body: JSON.stringify({ shopName: data.shopName, logoUrl: data.logoUrl, socialNotes: data.socialNotes }) }); setData((d) => ({ ...d, ...r.data })); setStatus('Brand settings saved.'); } catch (e) { setStatus(e.message); } finally { setSaving(false); } };
   const saveTemplate = async () => { setSaving(true); try { const r = await authFetch(`/settings/brand/templates/${kind}`, { method: 'PUT', body: JSON.stringify(data.templates[kind]) }); change('templates', { ...data.templates, [kind]: r.data }); setStatus('Template saved.'); } catch (e) { setStatus(e.message); } finally { setSaving(false); } };
   if (!data) return <article className={styles.card}><p className={styles.empty}>{status}</p></article>;
+  const tabs = [['brand','Brand'], ['templates','Templates'], ...(data.loyaltyEnabled ? [['loyalty','Loyalty']] : []), ['advanced','Advanced']];
   return <section className={styles.settingsShell}>
-    <nav className={styles.settingsTabs} aria-label="Settings tabs">{[['brand','Brand'],['templates','Templates'],['loyalty','Loyalty'],['advanced','Advanced']].map(([k,v]) => <button key={k} aria-current={tab === k ? 'page' : undefined} className={tab === k ? styles.settingsTabActive : styles.settingsTab} onClick={() => setTab(k)}>{v}</button>)}</nav>
+    <nav className={styles.settingsTabs} aria-label="Settings tabs">{tabs.map(([k,v]) => <button key={k} aria-current={tab === k ? 'page' : undefined} className={tab === k ? styles.settingsTabActive : styles.settingsTab} onClick={() => setTab(k)}>{v}</button>)}</nav>
     {tab === 'brand' && <>
       <h2 className={styles.settingsTitle}>Shop branding</h2><div className={styles.settingsForm}>
         <label>Shop name<input disabled={!brandEdit} value={data.shopName || ''} onChange={(e) => change('shopName', e.target.value)} /></label>
@@ -32,7 +33,7 @@ export default function BrandSettings({ user }) {
         <article className={styles.documentPreview}><strong>{data.shopName}</strong><h3>{data.templates?.[kind]?.title || templates.find(([k]) => k === kind)[1]}</h3><p>{data.templates?.[kind]?.subtitle || 'Document details and transaction information'}</p><hr /><p>Description <span>Amount</span></p><p>Sample item <span>—</span></p><hr /><small>{data.templates?.[kind]?.footerNote || 'Thank you'}</small></article></div>
     </>}
     {tab === 'loyalty' && <div className={styles.settingsHeading}><h2>Loyalty</h2><p>{data.loyaltyEnabled ? 'Enabled by tenant entitlement.' : 'Not included in this tenant entitlement.'}</p><b>{data.loyaltyEnabled ? 'Enabled' : 'Not included'}</b></div>}
-    {tab === 'advanced' && <div className={styles.settingsHeading}><h2>Subscription</h2><p>Plan: {typeof data.plan === 'string' ? data.plan : data.plan?.name || 'Managed by subscription workspace'}</p></div>}
+    {tab === 'advanced' && <div className={styles.settingsHeading}><h2>Subscription</h2><p>Plan: {typeof data.plan === 'string' ? data.plan : data.plan?.name || 'Managed by subscription workspace'}<br />Loyalty add-on: {data.loyaltyEnabled ? 'included' : 'not included'}</p></div>}
     {status && <p className={styles.settingsStatus} role="status">{status}</p>}
   </section>;
 }

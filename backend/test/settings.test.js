@@ -10,6 +10,7 @@ describe('tenant brand settings', () => {
     await api('put', '/api/settings/brand', owner.token).send({ heroProducts: ['sku'] }).expect(400);
     const result = await api('get', '/api/settings/brand', owner.token).expect(200);
     expect(result.body.data.footerTextEditable).toBe(false);
+    expect(result.body.data.loyaltyEnabled).toBe(false);
     expect(result.body.data).not.toHaveProperty('heroProducts');
     expect(result.body.data).not.toHaveProperty('footerText');
   });
