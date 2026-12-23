@@ -3,7 +3,7 @@ import { forbidden } from './errors.js';
 
 export const MODULES = [
   'dashboard', 'pos', 'returns', 'inventory', 'purchases', 'repairs', 'customers',
-  'finance', 'cash_drawer', 'staff', 'payroll', 'branches', 'reports', 'settings',
+  'finance', 'cash_drawer', 'staff', 'payroll', 'branches', 'reports', 'settings', 'templates',
 ];
 export const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve'];
 export const SPECIALS = [
