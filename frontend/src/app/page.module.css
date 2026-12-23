@@ -1,10 +1,27 @@
 /* ---------- shared ---------- */
 .logo {
-  color: var(--brand);
+  color: var(--brand-secondary);
   font-weight: 800;
   font-size: 22px;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  color: var(--brand-on-secondary);
+  background: var(--brand-secondary);
+  font-size: 16px;
+  letter-spacing: -0.08em;
+}
+
+.brandLogoImage { display: block; width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: white; }
 
 .caption {
   display: block;
@@ -41,14 +58,14 @@
 
 .primary {
   border: 0;
-  background: var(--primary);
-  color: #fff;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
   padding: 12px 20px;
-  box-shadow: 0 6px 16px rgba(68, 94, 228, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--brand-primary) 28%, transparent);
 }
 
 .primary:hover {
-  background: var(--primary-hover);
+  background: var(--brand-primary-hover);
 }
 
 .primary:disabled {
@@ -258,8 +275,8 @@
 .sidebar {
   width: 228px;
   flex-shrink: 0;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: var(--brand-surface-tint);
+  border-right: 1px solid color-mix(in srgb, var(--brand-primary) 14%, white);
   padding: 22px 14px;
   display: flex;
   flex-direction: column;
@@ -299,13 +316,14 @@
 }
 
 .navItem:hover {
-  background: #f9fafb;
+  background: color-mix(in srgb, var(--brand-primary) 12%, white);
 }
 
 .navActive {
-  background: var(--tint);
-  color: var(--brand);
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
   font-weight: 700;
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--brand-primary) 20%, transparent);
 }
 
 .sidebarFoot {
@@ -376,8 +394,8 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #556dec, #6478ee);
-  color: #fff;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
   font-weight: 700;
 }
 
@@ -385,7 +403,7 @@
   background: var(--hero);
   border-radius: 24px;
   padding: 32px 34px;
-  color: #fff;
+  color: var(--brand-on-primary);
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 28px;
