@@ -7,8 +7,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: 'Cellivo | Mobile Shop POS',
-  description: 'Cloud POS and shop management for mobile phone retailers and repair centres.',
+  title: 'Mobixa | Shop Overview',
+  description: 'Shop management and business overview.',
 };
 
 export default function RootLayout({ children }) {
