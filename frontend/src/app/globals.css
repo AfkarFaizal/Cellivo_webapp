@@ -4,11 +4,21 @@
   --surface: #ffffff;
   --border: #e9edf5;
   --input-border: #e4e8f0;
-  --brand: #3454d1;
-  --primary: #445ee4;
-  --primary-hover: #3a51cf;
-  --tint: #eef2ff;
-  --hero: linear-gradient(135deg, #142040 0%, #1c2954 45%, #39488d 100%);
+  --brand-primary: #445ee4;
+  --brand-secondary: #3454d1;
+  --brand-primary-hover: #3b52c4;
+  --brand-secondary-hover: #2d49bd;
+  --brand-surface-tint: #eef0fd;
+  --brand-secondary-tint: #ebedfa;
+  --brand-on-primary: #ffffff;
+  --brand-on-secondary: #ffffff;
+  --brand-focus-ring: 0 0 0 3px #aab8f3;
+  --brand-font-family: var(--font-jakarta), Inter, 'Segoe UI', Arial, sans-serif;
+  --brand: var(--brand-primary);
+  --primary: var(--brand-primary);
+  --primary-hover: var(--brand-primary-hover);
+  --tint: var(--brand-surface-tint);
+  --hero: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
   --heading: #101828;
   --body: #344054;
   --secondary: #5e6b85;
@@ -20,7 +30,7 @@
   --warning-bg: #fff4db;
   --danger: #c4282d;
   --danger-bg: #fdecec;
-  --focus: 0 0 0 3px rgba(68, 94, 228, 0.35);
+  --focus: var(--brand-focus-ring);
 }
 
 * {
@@ -34,7 +44,7 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--body);
-  font-family: var(--font-jakarta), Inter, 'Segoe UI', Arial, sans-serif;
+  font-family: var(--brand-font-family), var(--font-jakarta), Inter, 'Segoe UI', Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   overflow-x: hidden;
