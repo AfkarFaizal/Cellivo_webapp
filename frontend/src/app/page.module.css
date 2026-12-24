@@ -555,6 +555,10 @@
 .templatePicker { max-width: 280px; margin: 14px 0; }
 .templateLayout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .documentPreview { min-height: 280px; padding: 24px; border: 1px solid #dce2ec; border-radius: 8px; background: white; color: var(--body); box-shadow: 0 6px 20px rgba(16,24,40,.07); }
+.previewBrand { display: flex; align-items: center; gap: 10px; }
+.previewBrand img { max-width: 52px; max-height: 40px; object-fit: contain; }
+.previewSubtitle { color: var(--secondary); }
+.receiptPreview { max-width: 360px; margin-inline: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .documentPreview h3 { margin: 22px 0 6px; color: var(--heading); }
 .documentPreview p { display: flex; justify-content: space-between; margin: 12px 0; font-size: 12px; }
 .documentPreview hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
