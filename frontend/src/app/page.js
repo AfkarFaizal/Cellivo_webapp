@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { authFetch, checkHealth, clearSession, getAuthProfile, hasSession, loginUser, logoutUser, registerUser, saveSession } from '../lib/api';
 import styles from './page.module.css';
 
@@ -169,8 +170,13 @@ function Login({ onLogin }) {
   );
 }
 
-function Brand() {
-  return <span className={styles.logo} aria-label="Mobixa"><span className={styles.brandMark}>M</span><span>mobixa</span></span>;
+function Brand({ name = 'Mobixa', logoSrc = null, compact = false }) {
+  const logoClass = compact ? `${styles.logo} ${styles.logoCompact}` : styles.logo;
+  const size = compact ? 24 : 29;
+  return <span className={logoClass} aria-label={name}>
+    {logoSrc ? <Image src={logoSrc} width={size} height={size} alt="" /> : <span className={styles.brandMark}>{name.slice(0, 1).toUpperCase()}</span>}
+    <span>{name}</span>
+  </span>;
 }
 
 function Dashboard({ user, onLogout }) {
@@ -181,11 +187,11 @@ function Dashboard({ user, onLogout }) {
   const [customRange, setCustomRange] = useState({ start: '', end: '' });
   const [summary, setSummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
-  const [customerCount, setCustomerCount] = useState(null);
-  const [customerUnavailable, setCustomerUnavailable] = useState(false);
+  const [summaryError, setSummaryError] = useState(false);
   const firstName = titleCase(user.name.split(' ')[0]);
   const range = getRange(period, customRange);
   const customRangeValid = period !== 'custom' || Boolean(customRange.start && customRange.end && customRange.start <= customRange.end);
+  const displayLoading = customRangeValid && summaryLoading;
 
   useEffect(() => {
     checkHealth().then((h) => setDbOnline(h.database?.readyState === 1)).catch(() => setDbOnline(false));
@@ -199,19 +205,10 @@ function Dashboard({ user, onLogout }) {
     const query = new URLSearchParams({ startDate: range.start, endDate: range.end });
     authFetch(`/dashboard/summary?${query}`)
       .then((result) => { if (active) setSummary(result.data ?? result); })
-      .catch(() => { if (active) setSummary(null); })
+      .catch(() => { if (active) { setSummary(null); setSummaryError(true); } })
       .finally(() => { if (active) setSummaryLoading(false); });
     return () => { active = false; };
   }, [period, customRange.start, customRange.end, range.start, range.end, customRangeValid]);
-
-  useEffect(() => {
-    let active = true;
-    if (!customRangeValid) return () => { active = false; };
-    const query = new URLSearchParams({ startDate: range.start, endDate: range.end });
-    authFetch(`/customers?${query}`).then((result) => { if (active) setCustomerCount(result.count ?? result.data?.length ?? 0); })
-      .catch(() => { if (active) setCustomerUnavailable(true); });
-    return () => { active = false; };
-  }, [range.start, range.end, customRangeValid]);
 
   const go = (target) => { setPage(target); setMenuOpen(false); };
   const isOverview = page === 'Overview' || page === 'Dashboard';
@@ -231,31 +228,33 @@ function Dashboard({ user, onLogout }) {
         <button className={styles.secondary} onClick={onLogout}>Log out</button></div>
     </aside>
     <main className={styles.main}>
-      <header className={styles.topbar}><div><p className={styles.context}>{user.shopName || 'My shop'} · Main Branch</p><h1 className={styles.pageTitle}>{page}</h1></div>
+      <header className={styles.topbar}><div className={styles.topbarBrand}><Brand compact /><p className={styles.context}>{user.shopName || 'My shop'} · Main Branch</p><h1 className={styles.pageTitle}>{page}</h1></div>
         <div className={styles.topActions}><span className={styles.pill}>Main Branch</span><span className={styles.avatar} title={`${titleCase(user.name)} · ${user.role?.name ?? ''}`}>{firstName[0]}</span>
           <a className={styles.pill} href="https://support.cellivo.com" target="_blank" rel="noreferrer">Support</a></div></header>
       {isOverview ? <>
         <section className={styles.overviewIntro}><div><span className={styles.overviewEyebrow}>{today()}</span><h2>{greeting()}, {firstName}</h2><p>Your shop at a glance.</p></div>
-          <div className={styles.periodControl}><label htmlFor="overview-period">Date range</label><select id="overview-period" value={period} onChange={(e) => { setSummary(null); setCustomerCount(null); setCustomerUnavailable(false); setSummaryLoading(e.target.value !== 'custom'); setPeriod(e.target.value); }}>
+          <div className={styles.periodControl}><label htmlFor="overview-period">Date range</label><select id="overview-period" value={period} onChange={(e) => { const nextPeriod = e.target.value; setSummary(null); setSummaryError(false); setSummaryLoading(nextPeriod !== 'custom' || Boolean(customRange.start && customRange.end && customRange.start <= customRange.end)); setPeriod(nextPeriod); }}>
             <option value="today">Today</option><option value="month">1 Month</option><option value="threeMonths">3 Months</option><option value="all">All Time</option><option value="custom">Custom range</option>
           </select></div></section>
-        {period === 'custom' && <div className={styles.dateFields}><label>Start date<input type="date" value={customRange.start} onChange={(e) => { const next = { ...customRange, start: e.target.value }; const valid = Boolean(next.start && next.end && next.start <= next.end); setSummary(null); setCustomerCount(null); setCustomerUnavailable(false); setSummaryLoading(valid); setCustomRange(next); }} /></label>
-          <label>End date<input type="date" value={customRange.end} onChange={(e) => { const next = { ...customRange, end: e.target.value }; const valid = Boolean(next.start && next.end && next.start <= next.end); setSummary(null); setCustomerCount(null); setCustomerUnavailable(false); setSummaryLoading(valid); setCustomRange(next); }} /></label>
+        {period === 'custom' && <div className={styles.dateFields}><label>Start date<input type="date" value={customRange.start} onChange={(e) => { const next = { ...customRange, start: e.target.value }; setSummary(null); setSummaryError(false); setSummaryLoading(Boolean(next.start && next.end && next.start <= next.end)); setCustomRange(next); }} /></label>
+          <label>End date<input type="date" value={customRange.end} onChange={(e) => { const next = { ...customRange, end: e.target.value }; setSummary(null); setSummaryError(false); setSummaryLoading(Boolean(next.start && next.end && next.start <= next.end)); setCustomRange(next); }} /></label>
+          {(!customRange.start || !customRange.end) && <span role="status">Choose both a start date and an end date.</span>}
           {customRange.start && customRange.end && customRange.start > customRange.end && <span role="alert">Start date must be before end date.</span>}</div>}
+        {summaryError && <p className={styles.summaryError} role="alert">Overview data could not be loaded. Change the period and try again.</p>}
         <section className={styles.stats}>
-          <Kpi label="Revenue / Today’s Sales" value={summaryLoading ? '…' : money(summary?.revenue)} helper="Sales in selected period" target="Sales" go={go} />
-          <Kpi label="Orders" value={summaryLoading ? '…' : count(summary?.orders)} helper="Orders in selected period" target="Sales" go={go} />
-          <Kpi label="Pending Payments" value={summaryLoading ? '…' : money(summary?.pendingPayments)} helper="Outstanding balance" target="Finance" go={go} />
-          <Kpi label="Listed Products" value={summaryLoading ? '…' : count(summary?.listedProducts)} helper="Active catalog products" target="Inventory" go={go} />
-          <Kpi label="Low Stock" value={summaryLoading ? '…' : count(summary?.lowStock)} helper="Items at or below reorder level" target="Inventory" go={go} />
-          <Kpi label="Customer Base" value={!customRangeValid || customerUnavailable ? '—' : customerCount === null ? '…' : customerCount.toLocaleString()} helper="Active customers" target="Customers" go={go} />
+          <Kpi label="Revenue / Today’s Sales" value={displayLoading ? '…' : money(summary?.revenue)} helper={metricHelper(summary, 'revenue', 'Sales in selected period')} target="Sales" go={go} />
+          <Kpi label="Orders" value={displayLoading ? '…' : count(summary?.orders)} helper={metricHelper(summary, 'orders', 'Orders in selected period')} target="Sales" go={go} />
+          <Kpi label="Pending Payments" value={displayLoading ? '…' : money(summary?.pendingPayments)} helper={metricHelper(summary, 'pendingPayments', 'Outstanding balance')} target="Finance" go={go} />
+          <Kpi label="Listed Products" value={displayLoading ? '…' : count(summary?.listedProducts)} helper={metricHelper(summary, 'listedProducts', 'Active catalog products')} target="Inventory" go={go} />
+          <Kpi label="Low Stock" value={displayLoading ? '…' : count(summary?.lowStock)} helper={metricHelper(summary, 'lowStock', 'Items at or below reorder level')} target="Inventory" go={go} />
+          <Kpi label="Customer Base" value={displayLoading ? '…' : count(summary?.customerBase)} helper={metricHelper(summary, 'customerBase', 'Customers created in selected period')} target="Customers" go={go} />
         </section>
         <section className={styles.aiSection}><div className={styles.aiHeading}><div><span className={styles.aiEyebrow}>BUSINESS INSIGHTS</span><h2>AI Suggestions</h2></div>
-          <span className={styles.fixedPeriod}>Uses fixed M-2 / M-1 / Current months</span></div>
-          {summaryLoading ? <p className={styles.empty}>Loading monthly business history…</p> : <Suggestions months={summary?.monthlyHistory} />}</section>
+          <span className={styles.fixedPeriod}>Fixed M-2 / M-1 / current month-to-date</span></div>
+          {displayLoading ? <p className={styles.empty}>Loading monthly business history…</p> : <Suggestions months={summary?.monthlyHistory} />}</section>
       </> : <article className={styles.card}><h3>{page}</h3><p className={styles.empty}>This module is not built yet.</p></article>}
     </main>
-    <nav className={styles.tabbar} aria-label="Quick">{TABS.map(([label, target]) => <button key={label} className={page === target ? styles.tabActive : ''} onClick={() => go(target === 'Dashboard' ? 'Overview' : target)}>{target === 'Dashboard' ? 'Home' : label}</button>)}
+    <nav className={styles.tabbar} aria-label="Quick">{TABS.map(([label, target]) => { const destination = target === 'Dashboard' ? 'Overview' : target; return <button key={label} className={page === destination ? styles.tabActive : ''} onClick={() => go(destination)}>{target === 'Dashboard' ? 'Home' : label}</button>; })}
       <button className={menuOpen ? styles.tabActive : ''} onClick={() => setMenuOpen(!menuOpen)}>More</button></nav>
   </div>;
 }
@@ -263,23 +262,44 @@ function Dashboard({ user, onLogout }) {
 function Kpi({ label, value, helper, target, go }) {
   return <button className={styles.kpiCard} onClick={() => go(target)} aria-label={`${label}: ${value}. Open ${target}`}>
     <span className={styles.label}>{label}</span><strong className={styles.statValue}>{value}</strong><span className={styles.caption}>{helper}</span>
-    <span className={styles.viewAll}>View all <span aria-hidden="true">?</span></span></button>;
+    <span className={styles.viewAll}>View all <span aria-hidden="true">→</span></span></button>;
+}
+
+function metricHelper(summary, key, fallback) {
+  return summary?.unavailableMetrics?.includes(key) ? 'Data source not available yet' : fallback;
 }
 
 function Suggestions({ months }) {
-  if (!Array.isArray(months) || months.length < 3 || months.slice(-3).some((m) => !Number.isFinite(Number(m.revenue)))) {
-    return <p className={styles.empty}>Monthly sales history is not available yet. Suggestions will appear after the dashboard API provides revenue for M-2, M-1, and the current month.</p>;
+  if (!Array.isArray(months) || months.length < 3) {
+    return <p className={styles.empty}>Monthly history is not available yet. Suggestions will appear after at least three monthly periods have data.</p>;
   }
   const [older, previous, current] = months.slice(-3);
+  const validMetric = (value) => value !== null && value !== undefined && Number.isFinite(Number(value));
+  const hasRevenue = months.slice(-3).every((m) => validMetric(m?.revenue));
+  const hasCustomers = months.slice(-3).every((m) => validMetric(m?.customerAcquisitions));
+  const hasOrders = months.slice(-3).every((m) => validMetric(m?.orders));
+  if (!hasRevenue && !hasCustomers) {
+    return <p className={styles.empty}>Monthly history is not available yet. Suggestions will appear when sales or customer history is available for M-2, M-1, and the current month.</p>;
+  }
   const delta = (a, b) => a === 0 ? null : ((b - a) / a) * 100;
-  const revChange = delta(Number(previous.revenue), Number(current.revenue));
-  const priorChange = delta(Number(older.revenue), Number(previous.revenue));
   const recs = [];
-  if (revChange !== null && revChange < 0) recs.push(`Revenue is down ${Math.abs(revChange).toFixed(1)}% this month. Review recent sales and follow up with customers who have outstanding balances.`);
-  if (revChange !== null && revChange > 0) recs.push(`Revenue is up ${revChange.toFixed(1)}% this month. Keep the momentum by restocking your strongest sellers.`);
-  if (Number(current.orders ?? 0) < Number(previous.orders ?? 0)) recs.push('Order volume is below last month. Reach out to repeat customers with a timely offer.');
-  if (priorChange !== null && revChange !== null && priorChange > 0 && revChange < 0) recs.push('Growth has slowed after last month’s increase. Compare this month’s product mix and conversion with M-1.');
-  if (!recs.length) recs.push('Sales are steady across the three month comparison. Review product availability and customer follow-ups to find the next growth opportunity.');
+  if (hasRevenue) {
+    const revChange = delta(Number(previous.revenue), Number(current.revenue));
+    const priorChange = delta(Number(older.revenue), Number(previous.revenue));
+    if (revChange !== null && revChange < 0) recs.push(`Revenue is down ${Math.abs(revChange).toFixed(1)}% this month. Review recent sales and follow up with customers who have outstanding balances.`);
+    if (revChange !== null && revChange > 0) recs.push(`Revenue is up ${revChange.toFixed(1)}% this month. Keep the momentum by restocking your strongest sellers.`);
+    if (priorChange !== null && revChange !== null && priorChange > 0 && revChange < 0) recs.push('Growth has slowed after last month’s increase. Compare this month’s product mix and conversion with M-1.');
+  }
+  if (hasCustomers) {
+    const priorCustomers = Number(previous.customerAcquisitions);
+    const currentCustomers = Number(current.customerAcquisitions);
+    const customerChange = delta(priorCustomers, currentCustomers);
+    if (priorCustomers === 0 && currentCustomers > 0) recs.push(`You added ${currentCustomers} new customer${currentCustomers === 1 ? '' : 's'} this month after none last month. Invite them back with a service reminder or loyalty offer.`);
+    else if (customerChange !== null && customerChange < 0) recs.push(`New customer additions are down ${Math.abs(customerChange).toFixed(1)}% this month. Follow up with recent buyers and ask satisfied customers for referrals.`);
+    else if (customerChange !== null && customerChange > 0) recs.push(`New customer additions are up ${customerChange.toFixed(1)}% this month. Keep response times short so new buyers return.`);
+  }
+  if (hasOrders && Number(current.orders) < Number(previous.orders)) recs.push('Order volume is below last month. Reach out to repeat customers with a timely offer.');
+  if (!recs.length) recs.push('Business activity is steady across the three month comparison. Review product availability and customer follow-ups to find the next growth opportunity.');
   return <div className={styles.suggestionList}>{recs.map((rec, i) => <article className={styles.suggestion} key={i}><span>{String(i + 1).padStart(2, '0')}</span><p>{rec}</p></article>)}</div>;
 }
 
@@ -288,10 +308,21 @@ function money(value) { return value !== null && value !== undefined && Number.i
 function getRange(period, custom) {
   const end = new Date(); end.setHours(23, 59, 59, 999);
   const start = new Date(end); start.setHours(0, 0, 0, 0);
-  if (period === 'month') start.setMonth(start.getMonth() - 1);
-  if (period === 'threeMonths') start.setMonth(start.getMonth() - 3);
-  if (period === 'all') start.setFullYear(2000, 0, 1);
   if (period === 'custom') return { start: custom.start, end: custom.end };
-  const dateOnly = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  return { start: dateOnly(start), end: dateOnly(end) };
+  if (period === 'month') subtractMonths(start, 1);
+  if (period === 'threeMonths') subtractMonths(start, 3);
+  if (period === 'all') return { start: '1970-01-01', end: formatDate(end) };
+  return { start: formatDate(start), end: formatDate(end) };
+}
+
+function subtractMonths(date, months) {
+  const day = date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth() - months);
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  date.setDate(Math.min(day, lastDay));
+}
+
+function formatDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
