@@ -12,6 +12,7 @@ const tenantSchema = new mongoose.Schema(
     status: { type: String, enum: TENANT_STATUSES, default: 'trial' },
     trialEndsAt: { type: Date, default: null },
     idleTimeoutMinutes: { type: Number, default: 30, min: 10, max: 240 },
+    entitlements: { loyalty: { type: Boolean, default: false } },
   },
   { timestamps: true }
 );

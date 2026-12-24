@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { checkHealth, clearSession, getAuthProfile, hasSession, loginUser, logoutUser, registerUser, saveSession } from '../lib/api';
+import BrandSettings from './BrandSettings';
 import styles from './page.module.css';
 
 // Sidebar menu (SRS 4.1 / Figure 10.6)
@@ -278,6 +279,8 @@ function Dashboard({ user, onLogout }) {
               </article>
             </section>
           </>
+        ) : page === 'Settings' ? (
+          <BrandSettings user={user} />
         ) : (
           <article className={styles.card}>
             <h3>{page}</h3>

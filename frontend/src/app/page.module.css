@@ -541,3 +541,28 @@
     color: var(--brand);
   }
 }
+
+.settingsShell { padding: 22px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.settingsTabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
+.settingsTab, .settingsTabActive { padding: 11px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--secondary); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.settingsTabActive { color: var(--brand); border-bottom-color: var(--brand); }
+.settingsTitle { margin: 18px 0 12px; color: var(--heading); font-size: 18px; }
+.settingsForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0 18px; }
+.settingsForm label, .templatePicker { display: grid; gap: 6px; color: var(--body); font-size: 13px; font-weight: 700; }
+.settingsForm input, .templatePicker select { width: 100%; padding: 10px 12px; border: 1px solid var(--input-border); border-radius: 10px; background: #fff; color: var(--heading); font-weight: 500; }
+.settingsForm input:disabled { background: #f7f9fc; color: var(--secondary); }
+.settingsHint { color: var(--secondary); font-size: 12px; }
+.templatePicker { max-width: 280px; margin: 14px 0; }
+.templateLayout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.documentPreview { min-height: 280px; padding: 24px; border: 1px solid #dce2ec; border-radius: 8px; background: white; color: var(--body); box-shadow: 0 6px 20px rgba(16,24,40,.07); }
+.previewBrand { display: flex; align-items: center; gap: 10px; }
+.previewBrand img { max-width: 52px; max-height: 40px; object-fit: contain; }
+.previewSubtitle { color: var(--secondary); }
+.receiptPreview { max-width: 360px; margin-inline: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.documentPreview h3 { margin: 22px 0 6px; color: var(--heading); }
+.documentPreview p { display: flex; justify-content: space-between; margin: 12px 0; font-size: 12px; }
+.documentPreview hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+.settingsHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 0; color: var(--heading); }
+.settingsHeading p { color: var(--secondary); }
+.settingsStatus { margin-top: 14px; color: var(--secondary); font-size: 13px; }
+@media (max-width: 767px) { .settingsForm, .templateLayout { grid-template-columns: 1fr; } .settingsShell { padding: 16px; } }

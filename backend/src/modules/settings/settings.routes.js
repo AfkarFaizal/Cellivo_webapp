@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { protect } from '../../core/auth.js';
+import { requirePermission } from '../../core/permissions.js';
+import { wrap } from '../../core/errors.js';
+import * as c from './settings.controller.js';
+const router = Router();
+router.use(protect);
+router.get('/brand', requirePermission('settings.view'), wrap(c.getBrand));
+router.put('/brand', requirePermission('settings.edit'), wrap(c.updateBrand));
+router.put('/brand/templates/:templateKey', requirePermission('templates.edit'), wrap(c.updateTemplate));
+export default router;

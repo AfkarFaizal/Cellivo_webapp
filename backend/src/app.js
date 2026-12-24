@@ -12,6 +12,7 @@ import rolesRoutes from './modules/roles/roles.routes.js';
 import branchesRoutes from './modules/branches/branches.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
 import customerRoutes from './modules/customers/customers.routes.js';
+import settingsRoutes from './modules/settings/settings.routes.js';
 
 export function createApp() {
   const app = express();
@@ -45,6 +46,7 @@ export function createApp() {
   app.use('/api/branches', branchesRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/customers', customerRoutes);
+  app.use('/api/settings', settingsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
