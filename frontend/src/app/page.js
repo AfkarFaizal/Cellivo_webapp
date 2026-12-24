@@ -107,9 +107,9 @@ function Login({ onLogin }) {
 
       <section className={styles.authPanel}>
         <form className={styles.authForm} onSubmit={submit}>
-          <span className={styles.logo}>CELLIVO</span>
+          <span className={styles.logo}>MOBIXA</span>
           <div>
-            <h2>{isLogin ? 'Welcome back' : 'Create your Cellivo account'}</h2>
+            <h2>{isLogin ? 'Welcome back' : 'Create your MOBIXA account'}</h2>
             <p className={styles.caption}>
               {isLogin ? 'Log in to your shop account' : 'No credit card required · Cancel anytime'}
             </p>
@@ -162,7 +162,7 @@ function Login({ onLogin }) {
           </button>
 
           <p className={styles.switch}>
-            {isLogin ? 'New to Cellivo? ' : 'Already have an account? '}
+            {isLogin ? 'New to MOBIXA? ' : 'Already have an account? '}
             <button type="button" onClick={switchMode}>
               {isLogin ? 'Start free trial' : 'Log in'}
             </button>
@@ -174,7 +174,7 @@ function Login({ onLogin }) {
 }
 
 function Brand({ brand, shopName }) {
-  const name = brand?.brandName || shopName || 'Mobixa';
+  const name = brand?.brandName || shopName || 'MOBIXA';
   return <span className={styles.logo} aria-label={name}>
     {brand?.logoDataUrl ? <Image className={styles.brandLogoImage} src={brand.logoDataUrl} width={30} height={30} unoptimized alt="" /> : <span className={styles.brandMark}>{name.slice(0, 1).toUpperCase()}</span>}
     <span>{name}</span>
@@ -239,7 +239,7 @@ function Dashboard({ user, onLogout, onUserChange }) {
             <span className={styles.avatar} title={`${titleCase(user.name)} · ${user.role?.name ?? ''}`}>
               {firstName[0]}
             </span>
-            <a className={styles.pill} href="https://support.cellivo.com" target="_blank" rel="noreferrer">Support</a>
+            <a className={styles.pill} href="https://support.mobixa.com" target="_blank" rel="noreferrer">Support</a>
           </div>
         </header>
 

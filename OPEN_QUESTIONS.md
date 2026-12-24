@@ -24,7 +24,7 @@ Each item states the safe default that was implemented. Confirm or change.
 15. **Idle timeout precision** is about one minute (`lastSeenAt` is written at most once a minute).
 16. **Audit writes never fail the request** (errors are logged). If a stricter "no audit, no action" rule is wanted, change `core/audit.js`.
 17. **Audit is append-only in the application only.** A database user with write access can still change it. For SEC-09 in production, give the app a MongoDB role without update/delete on `auditlogs`.
-18. **Existing data.** Users and customers created before this change have no `tenantId`, no role and a different password field, so they are invisible / cannot log in. The Atlas database was not touched. Either drop them or write a one-off migration. `npm run seed` creates a fresh demo shop (`owner@cellivo.lk` ... password `Cellivo@123`).
+18. **Existing data.** Users and customers created before this change have no `tenantId`, no role and a different password field, so they are invisible / cannot log in. The Atlas database was not touched. Either drop them or write a one-off migration. `npm run seed` creates a fresh demo shop (`owner@mobixa.lk` ... password `MOBIXA@123`).
 19. **`AuditLog`, `Session` and `User` grow without limit.** No TTL / archiving yet.
 20. **Transactions** need a replica set. Atlas is one; a local standalone `mongod` is not (tests use an in-memory replica set).
 21. **Branches endpoint** is read-only. Create/edit with the plan limit (BR-01) is not built yet.

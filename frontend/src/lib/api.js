@@ -14,8 +14,8 @@ export async function checkHealth() {
   return res.json();
 }
 
-const ACCESS_KEY = 'cellivo_jwt';
-const REFRESH_KEY = 'cellivo_refresh';
+const ACCESS_KEY = 'mobixa_jwt';
+const REFRESH_KEY = 'mobixa_refresh';
 
 // "Remember this device" keeps the session in localStorage, otherwise in sessionStorage.
 const stores = () => [localStorage, sessionStorage];

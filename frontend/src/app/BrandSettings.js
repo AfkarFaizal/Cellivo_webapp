@@ -7,7 +7,7 @@ import { brandThemeStyle, mergeBrandTemplate, normalizeBrandSettings } from '../
 import styles from './page.module.css';
 
 const PRESETS = [
-  { name: 'Mobixa Blue', primary: '#445ee4', secondary: '#3454d1' },
+  { name: 'MOBIXA Blue', primary: '#445ee4', secondary: '#3454d1' },
   { name: 'Teal', primary: '#087f8c', secondary: '#155e75' },
   { name: 'Forest', primary: '#24734b', secondary: '#14532d' },
   { name: 'Plum', primary: '#7c3aed', secondary: '#5b21b6' },

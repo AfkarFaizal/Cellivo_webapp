@@ -1,8 +1,8 @@
-# Cellivo
+# MOBIXA
 
 **Cloud-Based POS & Business Management Platform for Mobile Phone Retailers and Repair Centres**
 
-Cellivo is a multi-tenant cloud-based business management and Point of Sale (POS) platform designed for mobile phone retailers and repair centres.
+MOBIXA is a multi-tenant cloud-based business management and Point of Sale (POS) platform designed for mobile phone retailers and repair centres.
 
 The system integrates sales, inventory, IMEI/serial number tracking, purchasing, repairs, customers, credit and installments, finance, staff management, multi-branch operations, reporting, subscriptions, and platform administration into a single system.
 
@@ -10,7 +10,7 @@ The system integrates sales, inventory, IMEI/serial number tracking, purchasing,
 
 ## 🚀 Project Overview
 
-Cellivo provides a centralized platform for managing day-to-day operations of mobile phone shops and repair centres.
+MOBIXA provides a centralized platform for managing day-to-day operations of mobile phone shops and repair centres.
 
 The system consists of four main areas:
 
@@ -234,7 +234,7 @@ The platform supports multiple shops/tenants while maintaining tenant-level data
 
 # 👨‍💻 Development Team Structure
 
-The project is divided into five full-stack areas (database to screen). Details, timeline and dependencies: the Cellivo Development Work Allocation document. Function IDs (F-xx, A-xx) refer to the FRS.
+The project is divided into five full-stack areas (database to screen). Details, timeline and dependencies: the MOBIXA Development Work Allocation document. Function IDs (F-xx, A-xx) refer to the FRS.
 
 | Developer | Area | Main responsibilities |
 | --------- | ---- | --------------------- |
@@ -253,7 +253,7 @@ cd backend
 cp .env.example .env      # fill in MONGO_URI and JWT_SECRET (the server refuses to start without them)
 npm install
 npm run dev               # API on http://localhost:5000
-npm run seed              # demo shop, password Cellivo@123 (refuses NODE_ENV=production)
+npm run seed              # demo shop, password MOBIXA@123 (refuses NODE_ENV=production)
 npm test                  # Vitest + in-memory MongoDB replica set (first run downloads mongod)
 npm run coverage
 ```
@@ -277,7 +277,7 @@ Platform core docs: [docs/architecture/tenancy.md](docs/architecture/tenancy.md)
                                      │
                                      ▼
 ┌──────────────────────────────────────────────────────────────┐
-│                         CELLIVO PLATFORM                     │
+│                         MOBIXA PLATFORM                     │
 │                                                              │
 │  ┌────────────┐  ┌────────────┐  ┌────────────┐             │
 │  │    Auth    │  │    POS     │  │ Inventory  │             │
@@ -304,7 +304,7 @@ Platform core docs: [docs/architecture/tenancy.md](docs/architecture/tenancy.md)
 # 📁 Recommended Repository Structure
 
 ```text
-cellivo/
+mobixa/
 │
 ├── frontend/
 │   ├── auth/
@@ -350,7 +350,7 @@ cellivo/
 
 # 🔐 Multi-Tenant Architecture
 
-Cellivo is designed as a multi-tenant platform.
+MOBIXA is designed as a multi-tenant platform.
 
 Each shop/tenant must have isolated business data.
 
@@ -378,7 +378,7 @@ All developers must follow the agreed tenant and branch isolation rules when cre
 
 # 🔑 Role-Based Access Control
 
-Cellivo uses role-based access control.
+MOBIXA uses role-based access control.
 
 Example roles include:
 

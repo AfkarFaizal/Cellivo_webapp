@@ -6,7 +6,7 @@ let repl;
 // Replica set mode so multi-document transactions work.
 export async function startDb() {
   repl = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
-  await mongoose.connect(repl.getUri('cellivo_test'));
+  await mongoose.connect(repl.getUri('mobixa_test'));
 }
 
 export async function stopDb() {

@@ -1,7 +1,7 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Cellivo | Mobile Shop POS',
+  title: 'MOBIXA | Mobile Shop POS',
   description: 'Cloud POS and shop management for mobile phone retailers and repair centres.',
 };
 

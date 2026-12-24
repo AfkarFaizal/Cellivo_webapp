@@ -38,17 +38,17 @@ describe('tenant brand configuration', () => {
   it('persists tenant brand settings and updates the authenticated profile', async () => {
     const owner = await signup('brand-save@test.lk');
     const data = {
-      shopName: 'Mobixa West', brandName: 'Mobixa West Retail', tagline: 'Service made easy', footerText: 'Thank you',
+      shopName: 'MOBIXA West', brandName: 'MOBIXA West Retail', tagline: 'Service made easy', footerText: 'Thank you',
       logoDataUrl: 'data:image/png;base64,aGVsbG8=', colors: { primary: '#006b68', secondary: '#123456' }, fontFamily: 'poppins',
       letterhead: { address: '1 Main Street', phone: '+94110000000', email: 'shop@example.com' },
       signature: { name: 'A. Owner', imageDataUrl: '', sealDataUrl: '' },
     };
     const saved = await api('put', '/api/settings/brand', owner.token).send(data).expect(200);
     expect(saved.headers['cache-control']).toContain('no-store');
-    expect(saved.body.data.shopName).toBe('Mobixa West');
+    expect(saved.body.data.shopName).toBe('MOBIXA West');
     expect(saved.body.data.colors.primary).toBe('#006b68');
     await api('put', '/api/settings/brand/templates', owner.token).send({ documentOverrides: { invoiceTitle: 'Tax Invoice', receiptFooter: 'Come again', paysheetTitle: 'Paysheet' } }).expect(200);
-    expect((await api('get', '/api/auth/me', owner.token)).body.data.tenant.brandSettings.brandName).toBe('Mobixa West Retail');
+    expect((await api('get', '/api/auth/me', owner.token)).body.data.tenant.brandSettings.brandName).toBe('MOBIXA West Retail');
   });
 
   it('validates color, font, email, and uploaded image inputs', async () => {
