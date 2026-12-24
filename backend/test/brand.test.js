@@ -42,12 +42,12 @@ describe('tenant brand configuration', () => {
       logoDataUrl: 'data:image/png;base64,aGVsbG8=', colors: { primary: '#006b68', secondary: '#123456' }, fontFamily: 'poppins',
       letterhead: { address: '1 Main Street', phone: '+94110000000', email: 'shop@example.com' },
       signature: { name: 'A. Owner', imageDataUrl: '', sealDataUrl: '' },
-      documentOverrides: { invoiceTitle: 'Tax Invoice', receiptFooter: 'Come again', paysheetTitle: 'Paysheet' },
     };
     const saved = await api('put', '/api/settings/brand', owner.token).send(data).expect(200);
     expect(saved.headers['cache-control']).toContain('no-store');
     expect(saved.body.data.shopName).toBe('Mobixa West');
     expect(saved.body.data.colors.primary).toBe('#006b68');
+    await api('put', '/api/settings/brand/templates', owner.token).send({ documentOverrides: { invoiceTitle: 'Tax Invoice', receiptFooter: 'Come again', paysheetTitle: 'Paysheet' } }).expect(200);
     expect((await api('get', '/api/auth/me', owner.token)).body.data.tenant.brandSettings.brandName).toBe('Mobixa West Retail');
   });
 
@@ -65,6 +65,16 @@ describe('tenant brand configuration', () => {
     const cashier = await addStaff(owner, 'cashier', 'brand-access-cashier@test.lk');
     await api('get', '/api/settings/brand').expect(401);
     await api('put', '/api/settings/brand', cashier.token).send({ tagline: 'Forbidden' }).expect(403);
+    await api('put', '/api/settings/brand/templates', cashier.token).send({ documentOverrides: { invoiceTitle: 'Forbidden' } }).expect(403);
+  });
+
+  it('separates brand settings edits from template management permissions', async () => {
+    const owner = await signup('brand-template-owner@test.lk');
+    const accountant = await addStaff(owner, 'accountant', 'brand-template-accountant@test.lk');
+    await api('put', '/api/settings/brand', accountant.token).send({ tagline: 'Not allowed' }).expect(403);
+    await api('put', '/api/settings/brand/templates', accountant.token).send({ documentOverrides: { paysheetTitle: 'Monthly Payslip' } }).expect(200);
+    const current = await api('get', '/api/settings/brand', accountant.token).expect(200);
+    expect(current.body.data.documentOverrides.paysheetTitle).toBe('Monthly Payslip');
   });
 
   it('keeps branding isolated between tenants', async () => {

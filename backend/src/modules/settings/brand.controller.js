@@ -1,4 +1,5 @@
-import { badRequest } from '../../core/errors.js';
+import { badRequest, forbidden } from '../../core/errors.js';
+import { hasPermission } from '../../core/permissions.js';
 import audit from '../../core/audit.js';
 
 const BRAND_KEYS = ['brandName', 'tagline', 'logoDataUrl', 'footerText', 'colors', 'fontFamily', 'letterhead', 'signature', 'documentOverrides'];
@@ -52,7 +53,7 @@ export const updateBrand = async (req, res) => {
   const body = req.body ?? {};
   const keys = Object.keys(body);
   if (keys.some((key) => key !== 'shopName' && !BRAND_KEYS.includes(key))) throw badRequest('Unsupported brand setting');
-  const before = { shopName: req.tenant.name, brandName: req.tenant.brandSettings?.brandName ?? '' };
+  const before = { shopName: req.tenant.name, brandName: req.tenant.brandSettings?.brandName ?? '', tagline: req.tenant.brandSettings?.tagline ?? '', colors: req.tenant.brandSettings?.colors?.toObject?.() ?? req.tenant.brandSettings?.colors ?? {} };
 
   if (body.shopName !== undefined) {
     const shopName = text(body.shopName, 'shopName', 100);
@@ -67,11 +68,26 @@ export const updateBrand = async (req, res) => {
     if (!['system', 'poppins'].includes(body.fontFamily)) throw badRequest('fontFamily must be system or poppins');
     req.tenant.set('brandSettings.fontFamily', body.fontFamily);
   }
+  if (body.documentOverrides !== undefined) {
+    if (!hasPermission(req.auth.role, 'templates.edit')) throw forbidden('Template edit permission required');
+    updateGroup(req, 'documentOverrides', body.documentOverrides);
+  }
   for (const group of Object.keys(GROUPS)) if (body[group] !== undefined) updateGroup(req, group, body[group]);
 
   await req.tenant.save();
   const brand = { shopName: req.tenant.name, ...DEFAULTS, ...(req.tenant.brandSettings?.toObject?.() ?? req.tenant.brandSettings ?? {}) };
-  await audit.record({ action: 'settings.brand.update', entity: 'Tenant', entityId: req.tenant._id, before, after: { shopName: brand.shopName, brandName: brand.brandName, colors: brand.colors, fontFamily: brand.fontFamily, hasLogo: Boolean(brand.logoDataUrl) } });
+  await audit.record({ action: 'settings.brand.update', entity: 'Tenant', entityId: req.tenant._id, before, after: { shopName: brand.shopName, brandName: brand.brandName, tagline: brand.tagline, footerText: brand.footerText, colors: brand.colors, fontFamily: brand.fontFamily, hasLogo: Boolean(brand.logoDataUrl) } });
   res.set('Cache-Control', 'private, no-store');
   res.json({ success: true, message: 'Brand settings updated', data: brand });
+};
+
+export const updateTemplates = async (req, res) => {
+  const body = req.body ?? {};
+  if (Object.keys(body).some((key) => key !== 'documentOverrides')) throw badRequest('Unsupported template setting');
+  const before = req.tenant.brandSettings?.documentOverrides?.toObject?.() ?? req.tenant.brandSettings?.documentOverrides ?? {};
+  updateGroup(req, 'documentOverrides', body.documentOverrides);
+  await req.tenant.save();
+  await audit.record({ action: 'settings.template.update', entity: 'Tenant', entityId: req.tenant._id, before, after: req.tenant.brandSettings.documentOverrides });
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ success: true, message: 'Document template settings updated', data: { documentOverrides: req.tenant.brandSettings.documentOverrides } });
 };
