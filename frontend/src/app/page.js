@@ -106,7 +106,7 @@ function Login({ onLogin }) {
         <form className={styles.authForm} onSubmit={submit}>
           <Brand />
           <div>
-            <h2>{isLogin ? 'Welcome back' : 'Create your Cellivo account'}</h2>
+            <h2>{isLogin ? 'Welcome back' : 'Create your Mobixa account'}</h2>
             <p className={styles.caption}>
               {isLogin ? 'Log in to your shop account' : 'No credit card required Â· Cancel anytime'}
             </p>
@@ -159,7 +159,7 @@ function Login({ onLogin }) {
           </button>
 
           <p className={styles.switch}>
-            {isLogin ? 'New to Cellivo? ' : 'Already have an account? '}
+            {isLogin ? 'New to Mobixa? ' : 'Already have an account? '}
             <button type="button" onClick={switchMode}>
               {isLogin ? 'Start free trial' : 'Log in'}
             </button>

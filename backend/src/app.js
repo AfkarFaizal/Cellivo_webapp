@@ -26,7 +26,7 @@ export function createApp() {
 
   app.get('/', (req, res) =>
     res.json({
-      message: 'Cellivo API is running',
+      message: 'Mobixa API is running',
       version: '1.0.0',
       endpoints: {
         health: '/api/health', auth: '/api/auth', users: '/api/users', roles: '/api/roles',
