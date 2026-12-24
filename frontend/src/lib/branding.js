@@ -1,6 +1,26 @@
 const DEFAULT_PRIMARY = '#445ee4';
 const DEFAULT_SECONDARY = '#3454d1';
 
+export const DEFAULT_BRAND_SETTINGS = Object.freeze({
+  brandName: '', tagline: '', logoDataUrl: '', footerText: '',
+  colors: Object.freeze({ primary: DEFAULT_PRIMARY, secondary: DEFAULT_SECONDARY }),
+  fontFamily: 'system',
+  letterhead: Object.freeze({ address: '', phone: '', email: '' }),
+  signature: Object.freeze({ name: '', imageDataUrl: '', sealDataUrl: '' }),
+  documentOverrides: Object.freeze({ invoiceTitle: '', receiptFooter: '', paysheetTitle: '' }),
+});
+
+export function normalizeBrandSettings(brand = {}) {
+  return {
+    ...DEFAULT_BRAND_SETTINGS,
+    ...brand,
+    colors: { ...DEFAULT_BRAND_SETTINGS.colors, ...(brand.colors ?? {}) },
+    letterhead: { ...DEFAULT_BRAND_SETTINGS.letterhead, ...(brand.letterhead ?? {}) },
+    signature: { ...DEFAULT_BRAND_SETTINGS.signature, ...(brand.signature ?? {}) },
+    documentOverrides: { ...DEFAULT_BRAND_SETTINGS.documentOverrides, ...(brand.documentOverrides ?? {}) },
+  };
+}
+
 export function validHex(value, fallback) {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
 }
@@ -22,6 +42,9 @@ function contrast(a, b) {
 function readableText(background) {
   return contrast(background, '#ffffff') >= 4.5 ? '#ffffff' : '#111827';
 }
+function readableAccent(accent, background) {
+  return contrast(accent, background) >= 4.5 ? accent : readableText(background);
+}
 function tint(color) { return hexOf(mix(rgb(color), [255, 255, 255], 0.9)); }
 function hover(color) { return hexOf(mix(rgb(color), [0, 0, 0], 0.14)); }
 function accessibleFocus(color) {
@@ -31,22 +54,31 @@ function accessibleFocus(color) {
 }
 
 export function brandThemeStyle(brand = {}) {
-  const primary = validHex(brand.colors?.primary, DEFAULT_PRIMARY);
-  const secondary = validHex(brand.colors?.secondary, DEFAULT_SECONDARY);
+  const settings = normalizeBrandSettings(brand);
+  const primary = validHex(settings.colors.primary, DEFAULT_PRIMARY);
+  const secondary = validHex(settings.colors.secondary, DEFAULT_SECONDARY);
   const primaryHover = hover(primary);
   const secondaryHover = hover(secondary);
-  const font = brand.fontFamily === 'poppins' ? 'Poppins, ' : '';
+  const surfaceTint = tint(primary);
+  const secondaryTint = tint(secondary);
+  const font = settings.fontFamily === 'poppins' ? 'Poppins, ' : '';
   return {
     '--brand-primary': primary,
     '--brand-secondary': secondary,
     '--brand-primary-hover': primaryHover,
     '--brand-secondary-hover': secondaryHover,
-    '--brand-surface-tint': tint(primary),
-    '--brand-secondary-tint': tint(secondary),
+    '--brand-surface-tint': surfaceTint,
+    '--brand-secondary-tint': secondaryTint,
     '--brand-on-primary': readableText(primary),
     '--brand-on-secondary': readableText(secondary),
     '--brand-on-primary-hover': readableText(primaryHover),
     '--brand-on-secondary-hover': readableText(secondaryHover),
+    '--brand-primary-on-surface': readableAccent(primary, '#ffffff'),
+    '--brand-secondary-on-surface': readableAccent(secondary, '#ffffff'),
+    '--brand-primary-on-tint': readableAccent(primary, surfaceTint),
+    '--brand-secondary-on-tint': readableAccent(secondary, surfaceTint),
+    '--brand-on-surface-tint': readableText(surfaceTint),
+    '--brand-on-secondary-tint': readableText(secondaryTint),
     '--brand-focus-color': accessibleFocus(primary),
     '--brand-focus-ring': `0 0 0 3px ${accessibleFocus(primary)}`,
     '--brand-font-family': `${font}var(--font-jakarta), Inter, 'Segoe UI', Arial, sans-serif`,

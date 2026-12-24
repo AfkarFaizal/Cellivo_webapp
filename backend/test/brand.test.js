@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { startDb, stopDb, resetDb } from './helpers.js';
 import { api, signup, addStaff } from './api.js';
-import { brandThemeStyle } from '../../frontend/src/lib/branding.js';
+import { brandThemeStyle, normalizeBrandSettings } from '../../frontend/src/lib/branding.js';
 
 beforeAll(startDb);
 afterAll(stopDb);
@@ -15,10 +15,22 @@ describe('tenant brand configuration', () => {
     expect(ratio(style['--brand-primary'], style['--brand-on-primary'])).toBeGreaterThanOrEqual(4.5);
     expect(ratio(style['--brand-secondary'], style['--brand-on-secondary'])).toBeGreaterThanOrEqual(4.5);
     expect(ratio(style['--brand-primary-hover'], style['--brand-on-primary-hover'])).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(style['--brand-secondary-on-surface'], '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(style['--brand-secondary-on-tint'], style['--brand-surface-tint'])).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(style['--brand-primary-on-tint'], style['--brand-surface-tint'])).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(style['--brand-on-secondary-tint'], style['--brand-secondary-tint'])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('fills missing nested settings with backward-compatible defaults', () => {
+    const settings = normalizeBrandSettings({ colors: { primary: '#ffffff' }, letterhead: { email: 'shop@example.com' } });
+    expect(settings.colors).toEqual({ primary: '#ffffff', secondary: '#3454d1' });
+    expect(settings.letterhead).toEqual({ address: '', phone: '', email: 'shop@example.com' });
+    expect(settings.signature).toEqual({ name: '', imageDataUrl: '', sealDataUrl: '' });
   });
   it('hydrates backward-compatible theme defaults in authenticated profiles', async () => {
     const owner = await signup('brand-default@test.lk');
     const profile = await api('get', '/api/auth/me', owner.token).expect(200);
+    expect(profile.headers['cache-control']).toContain('no-store');
     expect(profile.body.data.tenant.brandSettings.colors).toEqual({ primary: '#445ee4', secondary: '#3454d1' });
     expect(profile.body.data.tenant.brandSettings.fontFamily).toBe('system');
   });

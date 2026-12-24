@@ -57,11 +57,13 @@ export const logout = async (req, res) => {
 
 // @route GET /api/auth/me
 export const getMe = async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
   res.json({ success: true, data: await auth.describeUser(req.user) });
 };
 
 // @route PUT /api/auth/profile  { name?, phone?, password?, currentPassword? }
 export const updateProfile = async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
   const { password, currentPassword } = req.body || {};
   const before = { name: req.user.name, phone: req.user.phone };
   const update = {};

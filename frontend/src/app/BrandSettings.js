@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { authFetch } from '../lib/api';
-import { brandThemeStyle, mergeBrandTemplate } from '../lib/branding';
+import { brandThemeStyle, mergeBrandTemplate, normalizeBrandSettings } from '../lib/branding';
 import styles from './page.module.css';
 
 const PRESETS = [
@@ -13,11 +13,8 @@ const PRESETS = [
   { name: 'Plum', primary: '#7c3aed', secondary: '#5b21b6' },
 ];
 const PREVIEW_TABS = [['ui', 'App UI'], ['invoice', 'Invoice / PDF'], ['receipt', 'POS Receipt'], ['hr', 'HR Letter'], ['sms', 'SMS / Notification']];
-const initial = (user) => ({
+const initial = (user) => normalizeBrandSettings({
   shopName: user.shopName ?? user.tenant?.name ?? '',
-  brandName: '', tagline: '', logoDataUrl: '', footerText: '', colors: { primary: '#445ee4', secondary: '#3454d1' }, fontFamily: 'system',
-  letterhead: { address: '', phone: '', email: '' }, signature: { name: '', imageDataUrl: '', sealDataUrl: '' },
-  documentOverrides: { invoiceTitle: '', receiptFooter: '', paysheetTitle: '' },
   ...(user.tenant?.brandSettings ?? {}),
 });
 
@@ -42,7 +39,8 @@ export default function BrandSettings({ user, onSaved }) {
     event.preventDefault(); setSaving(true); setMessage('');
     try {
       const result = await authFetch('/settings/brand', { method: 'PUT', body: JSON.stringify(brand) });
-      setBrand(result.data); onSaved?.(result.data); setMessage('Brand settings saved.');
+      const saved = normalizeBrandSettings(result.data);
+      setBrand(saved); onSaved?.(saved); setMessage('Brand settings saved.');
     } catch (error) { setMessage(error.message || 'Could not save brand settings.'); }
     finally { setSaving(false); }
   };
@@ -85,7 +83,7 @@ export default function BrandSettings({ user, onSaved }) {
           <label>Paysheet heading<input maxLength={100} value={brand.documentOverrides.paysheetTitle} onChange={(e) => setGroup('documentOverrides', 'paysheetTitle', e.target.value)} /></label>
           <label>Receipt footer<input maxLength={200} value={brand.documentOverrides.receiptFooter} onChange={(e) => setGroup('documentOverrides', 'receiptFooter', e.target.value)} /></label>
         </fieldset>
-        <div className={styles.brandSaveRow}><button className={styles.primary} disabled={saving}>{saving ? 'Saving…' : 'Save brand settings'}</button>{message && <span role="status">{message}</span>}</div>
+        <div className={styles.brandSaveRow}><button className={styles.primary} disabled={saving}>{saving ? 'Saving…' : 'Save brand settings'}</button>{message && <span role={message === 'Brand settings saved.' ? 'status' : 'alert'}>{message}</span>}</div>
       </div>
 
       <aside className={styles.brandLivePreview} aria-label="Live brand preview">

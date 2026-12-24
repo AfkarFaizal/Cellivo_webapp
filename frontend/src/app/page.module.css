@@ -1,6 +1,6 @@
 /* ---------- shared ---------- */
 .logo {
-  color: var(--brand-secondary);
+  color: var(--brand-secondary-on-tint, var(--brand-secondary));
   font-weight: 800;
   font-size: 22px;
   letter-spacing: -0.04em;
@@ -41,7 +41,7 @@
 }
 
 .labelDark {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--brand-on-primary);
 }
 
 .primary,
@@ -89,9 +89,9 @@
 }
 
 .outlineDark {
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid color-mix(in srgb, var(--brand-on-primary) 45%, transparent);
   background: transparent;
-  color: #fff;
+  color: var(--brand-on-primary);
   padding: 11px 18px;
 }
 
@@ -100,9 +100,9 @@
   display: inline-block;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: color-mix(in srgb, var(--brand-on-primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-on-primary) 24%, transparent);
+  color: var(--brand-on-primary);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -118,9 +118,9 @@
 .glass {
   padding: 16px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  color: #fff;
+  background: color-mix(in srgb, var(--brand-on-primary) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-on-primary) 17%, transparent);
+  color: var(--brand-on-primary);
 }
 
 .glass strong {
@@ -131,7 +131,7 @@
 }
 
 .glass small {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--brand-on-primary);
   font-size: 12px;
 }
 
@@ -184,7 +184,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 32px;
-  color: #fff;
+  color: var(--brand-on-primary);
   box-shadow: 0 18px 40px rgba(20, 32, 64, 0.18);
 }
 
@@ -198,7 +198,7 @@
 
 .authHero p {
   margin-top: 10px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--brand-on-primary);
 }
 
 .authHero .glassRow {
@@ -273,7 +273,7 @@
   display: flex;
   font-family: var(--brand-font-family, inherit);
 }
-.app a { color: var(--brand-secondary); }
+.app a { color: var(--brand-secondary-on-surface); }
 .app :focus-visible { box-shadow: var(--brand-focus-ring, var(--focus)); }
 
 .sidebar {
@@ -403,6 +403,8 @@
   font-weight: 700;
 }
 
+.overviewEyebrow { color: var(--brand-secondary-on-surface); font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+
 .hero {
   background: var(--hero);
   border-radius: 24px;
@@ -424,7 +426,7 @@
 }
 
 .hero p {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--brand-on-primary);
 }
 
 .heroActions {
@@ -583,7 +585,7 @@
 .colorInput input[type='text'] { flex: 1; min-width: 0; }
 .uploadRow { display: flex; align-items: center; gap: 12px; }
 .logoPreview { width: 50px; height: 50px; object-fit: contain; border: 1px solid var(--border); border-radius: 9px; }
-.textButton { border: 0; background: transparent; color: var(--brand-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
+.textButton { border: 0; background: transparent; color: var(--brand-secondary-on-surface); font-size: 12px; font-weight: 700; cursor: pointer; }
 .brandSaveRow { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .brandSaveRow [role='status'] { color: var(--secondary); font-size: 12px; }
 .brandLivePreview { position: sticky; top: 15px; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
@@ -594,8 +596,9 @@
 .previewTab, .previewTabActive { flex: 0 0 auto; padding: 6px 9px; border: 1px solid var(--border); border-radius: 999px; background: white; color: var(--secondary); font-size: 10px; font-weight: 700; cursor: pointer; }
 .previewTabActive { border-color: var(--brand-primary); color: var(--brand-on-primary); background: var(--brand-primary); }
 .chromePreview { display: grid; grid-template-columns: 112px 1fr; min-height: 205px; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: white; font-family: var(--brand-font-family); }
-.chromePreview aside { display: grid; align-content: start; gap: 11px; padding: 12px 8px; background: var(--brand-surface-tint); color: var(--brand-secondary); font-size: 9px; }
-.previewLogo { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--brand-secondary); font-size: 11px; }
+.chromePreview aside { display: grid; align-content: start; gap: 11px; padding: 12px 8px; background: var(--brand-surface-tint); color: var(--brand-secondary-on-tint); font-size: 9px; }
+.previewLogo { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--brand-secondary-on-surface); font-size: 11px; }
+.chromePreview .previewLogo { color: var(--brand-secondary-on-tint); }
 .previewLogo img { width: 24px; height: 24px; object-fit: contain; border-radius: 5px; background: white; }
 .previewMark { display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border-radius: 6px; background: var(--brand-secondary); color: var(--brand-on-secondary); font-weight: 800; }
 .previewLogo strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -605,11 +608,11 @@
 .chromeContent header button { text-align: center; }
 .chromeContent > p { margin: 9px 0; color: var(--secondary); font-size: 9px; }
 .chromeContent article { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 10px; }
-.chromeContent article b { color: var(--brand-primary); font-size: 15px; }
-.paperPreview { min-height: 280px; padding: 18px; border: 1px solid #dce2ec; border-top: 5px solid var(--brand-primary); background: white; color: #344054; font-family: var(--brand-font-family); font-size: 11px; box-shadow: 0 4px 12px rgba(16,24,40,.06); }
+.chromeContent article b { color: var(--brand-primary-on-surface); font-size: 15px; }
+.paperPreview { min-height: 280px; padding: 18px; border: 1px solid var(--border); border-top: 5px solid var(--brand-primary); background: white; color: var(--body); font-family: var(--brand-font-family); font-size: 11px; box-shadow: 0 4px 12px rgba(16,24,40,.06); }
 .paperPreview > header { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
 .paperPreview > header > div { display: grid; text-align: right; color: var(--secondary); font-size: 9px; }
-.paperPreview h3 { margin: 16px 0 2px; color: var(--brand-secondary); }
+.paperPreview h3 { margin: 16px 0 2px; color: var(--brand-secondary-on-surface); }
 .paperTagline { color: var(--secondary); font-size: 10px; }
 .paperRow { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
 .paperPreview footer { margin-top: 15px; padding-top: 9px; border-top: 1px solid var(--border); color: var(--secondary); font-size: 9px; }
@@ -618,7 +621,7 @@
 .signoff img { width: 52px; height: 42px; object-fit: contain; }
 .signoff span { font-weight: 700; }
 .smsPreview { padding: 17px; border-radius: 14px; background: var(--brand-surface-tint); color: var(--body); font-family: var(--brand-font-family); }
-.smsPreview > span { color: var(--brand-secondary); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.smsPreview > span { color: var(--brand-secondary-on-surface); font-size: 10px; font-weight: 800; text-transform: uppercase; }
 .smsPreview p { margin: 11px 0; padding: 13px; border: 1px solid var(--border); border-radius: 14px 14px 14px 3px; background: white; font-size: 13px; }
 .smsPreview small { color: var(--secondary); }
 @media (max-width: 920px) { .brandSettingsGrid { grid-template-columns: 1fr; }.brandLivePreview { position: static; } }
