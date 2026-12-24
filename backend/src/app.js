@@ -12,6 +12,7 @@ import rolesRoutes from './modules/roles/roles.routes.js';
 import branchesRoutes from './modules/branches/branches.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
 import customerRoutes from './modules/customers/customers.routes.js';
+import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 
 export function createApp() {
   const app = express();
@@ -25,11 +26,11 @@ export function createApp() {
 
   app.get('/', (req, res) =>
     res.json({
-      message: 'Cellivo API is running',
+      message: 'Mobixa API is running',
       version: '1.0.0',
       endpoints: {
         health: '/api/health', auth: '/api/auth', users: '/api/users', roles: '/api/roles',
-        branches: '/api/branches', audit: '/api/audit', customers: '/api/customers',
+        branches: '/api/branches', audit: '/api/audit', customers: '/api/customers', dashboard: '/api/dashboard',
       },
     })
   );
@@ -45,6 +46,7 @@ export function createApp() {
   app.use('/api/branches', branchesRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/customers', customerRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -19,6 +19,16 @@ async function duplicatePhone(phone, exceptId) {
 
 export const getCustomers = async (req, res) => {
   const filter = { isArchived: req.query.archived === 'true' };
+  const startDate = str(req.query.startDate);
+  const endDate = str(req.query.endDate);
+  if (startDate || endDate) {
+    const start = startDate ? new Date(`${startDate}T00:00:00.000Z`) : null;
+    const end = endDate ? new Date(`${endDate}T23:59:59.999Z`) : null;
+    if ((start && Number.isNaN(start.getTime())) || (end && Number.isNaN(end.getTime()))) {
+      throw new AppError(400, 'startDate and endDate must be valid dates', 'INVALID_DATE_RANGE');
+    }
+    filter.createdAt = { ...(start && { $gte: start }), ...(end && { $lte: end }) };
+  }
   const search = str(req.query.search);
   if (search) {
     const re = { $regex: escapeRegex(search), $options: 'i' };
