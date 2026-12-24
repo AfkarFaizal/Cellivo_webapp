@@ -65,6 +65,10 @@ export async function describeUser(user) {
     Role.findById(user.roleId).lean(),
     runAsPlatform(async () => await Tenant.findById(user.tenantId).lean()),
   ]);
+  const grid = role ? { ...role.grid } : null;
+  if (grid && !grid.templates && ['branch_manager', 'accountant'].includes(role.key)) {
+    grid.templates = { view: true, create: false, edit: true, delete: false, approve: false };
+  }
   return {
     _id: user._id,
     name: user.name,
@@ -73,7 +77,7 @@ export async function describeUser(user) {
     shopName: tenant?.name ?? '',
     tenant: tenant && { _id: tenant._id, name: tenant.name, status: tenant.status, currency: tenant.currency, timezone: tenant.timezone, trialEndsAt: tenant.trialEndsAt, brandSettings: tenant.brandSettings },
     role: role && { _id: role._id, key: role.key, name: role.name },
-    permissions: role && { grid: role.grid, special: role.special, discountLimitPercent: user.discountLimit ?? role.discountLimitPercent },
+    permissions: role && { grid, special: role.special, discountLimitPercent: user.discountLimit ?? role.discountLimitPercent },
     branchIds: user.branchIds,
     lastLogin: user.lastLogin,
     createdAt: user.createdAt,
