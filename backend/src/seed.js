@@ -13,19 +13,19 @@ if (config.env === 'production') {
 }
 assertConfig();
 
-const PASSWORD = 'Cellivo@123';
+const PASSWORD = 'MOBIXA@123';
 const staff = [
   { name: 'Kasun Silva', role: 'branch_manager' },
   { name: 'Dilini Fernando', role: 'cashier' },
   { name: 'Ruwan Jayasinghe', role: 'technician' },
   { name: 'Saman Kumara', role: 'accountant' },
 ];
-const emailOf = (role) => `${role.replace('_', '')}@cellivo.lk`;
+const emailOf = (role) => `${role.replace('_', '')}@mobixa.lk`;
 
 await mongoose.connect(config.mongoUri);
 
 // Demo users from before multi-tenancy have no tenantId/passwordHash and can never log in: remove them.
-const legacy = await User.collection.deleteMany({ email: /@cellivo.lk$/, tenantId: { $exists: false } });
+const legacy = await User.collection.deleteMany({ email: /@mobixa.lk$/, tenantId: { $exists: false } });
 if (legacy.deletedCount) console.log(`removed ${legacy.deletedCount} legacy demo user(s)`);
 
 if (await runAsPlatform(async () => await User.exists({ email: emailOf('owner') }))) {

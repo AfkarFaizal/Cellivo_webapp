@@ -3,7 +3,7 @@ import { forbidden } from './errors.js';
 
 export const MODULES = [
   'dashboard', 'pos', 'returns', 'inventory', 'purchases', 'repairs', 'customers',
-  'finance', 'cash_drawer', 'staff', 'payroll', 'branches', 'reports', 'settings',
+  'finance', 'cash_drawer', 'staff', 'payroll', 'branches', 'reports', 'settings', 'templates',
 ];
 export const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve'];
 export const SPECIALS = [
@@ -16,6 +16,9 @@ export function hasPermission(role, key) {
   if (!role) return false;
   if (role.key === 'owner') return true;
   const [mod, action] = key.split('.');
+  // Older tenants' immutable default roles predate the template grid. Preserve the
+  // same manager/accountant grants until those role documents are edited or migrated.
+  if (mod === 'templates' && !role.grid?.templates && ['branch_manager', 'accountant'].includes(role.key)) return ['view', 'edit'].includes(action);
   return role.grid?.[mod]?.[action] === true;
 }
 
@@ -28,6 +31,14 @@ export const requirePermission = (key) => {
   const [mod, action] = key.split('.');
   if (!MODULES.includes(mod) || !ACTIONS.includes(action)) throw new Error(`Unknown permission "${key}"`);
   return (req, res, next) => (hasPermission(roleOf(), key) ? next() : next(forbidden()));
+};
+
+export const requireAnyPermission = (...keys) => {
+  for (const key of keys) {
+    const [mod, action] = key.split('.');
+    if (!MODULES.includes(mod) || !ACTIONS.includes(action)) throw new Error(`Unknown permission "${key}"`);
+  }
+  return (req, res, next) => (keys.some((key) => hasPermission(roleOf(), key)) ? next() : next(forbidden()));
 };
 
 /** Route guard for special permissions: requireSpecial('view_cost_margin'). */

@@ -1,7 +1,7 @@
 {
-  "name": "cellivo-backend",
+  "name": "mobixa-backend",
   "version": "1.0.0",
-  "description": "Cellivo API (Express + MongoDB)",
+  "description": "MOBIXA API (Express + MongoDB)",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

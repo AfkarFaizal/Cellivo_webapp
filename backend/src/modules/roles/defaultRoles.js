@@ -23,7 +23,7 @@ export const DEFAULT_ROLES = [
     'Branch Manager',
     {
       dashboard: 'v', pos: FULL, returns: 'vcea', inventory: FULL, purchases: 'vce', repairs: FULL,
-      customers: 'vce', cash_drawer: FULL, staff: 'v', branches: 'v', reports: 'v', settings: 've',
+      customers: 'vce', cash_drawer: FULL, staff: 'v', branches: 'v', reports: 'v', settings: 've', templates: 've',
     },
     ['view_cost_margin', 'approve_discount', 'void_invoice', 'approve_return', 'adjust_stock', 'export_reports'],
     20
@@ -41,7 +41,7 @@ export const DEFAULT_ROLES = [
     'Accountant',
     {
       dashboard: 'v', pos: 'v', returns: 'v', inventory: 'v', purchases: 'vce', repairs: 'v', customers: 'v',
-      finance: FULL, cash_drawer: FULL, payroll: FULL, reports: 'v',
+      finance: FULL, cash_drawer: FULL, payroll: FULL, reports: 'v', settings: 'v', templates: 've',
     },
     ['view_cost_margin', 'export_reports'],
     0

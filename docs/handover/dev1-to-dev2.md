@@ -7,7 +7,7 @@ Branch: `pahasara-(dev)` (merge to `main` via PR before you branch: `feature/F-x
 ```
 cd backend && cp .env.example .env     # set MONGO_URI and JWT_SECRET (server won't start without them)
 npm install && npm run dev             # API :5000
-npm run seed                           # demo shop, owner@cellivo.lk / Cellivo@123 (all 5 roles, same password)
+npm run seed                           # demo shop, owner@mobixa.lk / MOBIXA@123 (all 5 roles, same password)
 npm test                               # 43 tests, in-memory MongoDB replica set
 cd ../frontend && npm install && npm run dev   # :3000
 ```

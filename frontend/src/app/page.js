@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { checkHealth, clearSession, getAuthProfile, hasSession, loginUser, logoutUser, registerUser, saveSession } from '../lib/api';
 import styles from './page.module.css';
+import BrandSettings from './BrandSettings';
+import { brandThemeStyle } from '../lib/branding';
 
 // Sidebar menu (SRS 4.1 / Figure 10.6)
 const NAV = [
@@ -45,6 +48,7 @@ export default function Home() {
   return (
     <Dashboard
       user={user}
+      onUserChange={setUser}
       onLogout={() => {
         logoutUser().catch(() => {});
         setUser(null);
@@ -103,9 +107,9 @@ function Login({ onLogin }) {
 
       <section className={styles.authPanel}>
         <form className={styles.authForm} onSubmit={submit}>
-          <span className={styles.logo}>CELLIVO</span>
+          <span className={styles.logo}>MOBIXA</span>
           <div>
-            <h2>{isLogin ? 'Welcome back' : 'Create your Cellivo account'}</h2>
+            <h2>{isLogin ? 'Welcome back' : 'Create your MOBIXA account'}</h2>
             <p className={styles.caption}>
               {isLogin ? 'Log in to your shop account' : 'No credit card required · Cancel anytime'}
             </p>
@@ -158,7 +162,7 @@ function Login({ onLogin }) {
           </button>
 
           <p className={styles.switch}>
-            {isLogin ? 'New to Cellivo? ' : 'Already have an account? '}
+            {isLogin ? 'New to MOBIXA? ' : 'Already have an account? '}
             <button type="button" onClick={switchMode}>
               {isLogin ? 'Start free trial' : 'Log in'}
             </button>
@@ -169,7 +173,15 @@ function Login({ onLogin }) {
   );
 }
 
-function Dashboard({ user, onLogout }) {
+function Brand({ brand, shopName }) {
+  const name = brand?.brandName || shopName || 'MOBIXA';
+  return <span className={styles.logo} aria-label={name}>
+    {brand?.logoDataUrl ? <Image className={styles.brandLogoImage} src={brand.logoDataUrl} width={30} height={30} unoptimized alt="" /> : <span className={styles.brandMark}>{name.slice(0, 1).toUpperCase()}</span>}
+    <span>{name}</span>
+  </span>;
+}
+
+function Dashboard({ user, onLogout, onUserChange }) {
   const [page, setPage] = useState('Dashboard');
   const [menuOpen, setMenuOpen] = useState(false);
   const [dbOnline, setDbOnline] = useState(null);
@@ -187,9 +199,9 @@ function Dashboard({ user, onLogout }) {
   };
 
   return (
-    <div className={styles.app}>
+    <div className={styles.app} style={brandThemeStyle(user.tenant?.brandSettings)}>
       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ''}`}>
-        <span className={styles.logo}>CELLIVO</span>
+        <Brand brand={user.tenant?.brandSettings} shopName={user.shopName} />
         <nav aria-label="Main">
           {NAV.map((group, i) => (
             <div key={i} className={styles.navGroup}>
@@ -219,7 +231,7 @@ function Dashboard({ user, onLogout }) {
       <main className={styles.main}>
         <header className={styles.topbar}>
           <div>
-            <p className={styles.context}>{user.shopName || 'My shop'} · Main Branch</p>
+            <p className={styles.context}>{user.tenant?.brandSettings?.brandName || user.shopName || 'My shop'} · Main Branch</p>
             <h1 className={styles.pageTitle}>{page}</h1>
           </div>
           <div className={styles.topActions}>
@@ -227,11 +239,11 @@ function Dashboard({ user, onLogout }) {
             <span className={styles.avatar} title={`${titleCase(user.name)} · ${user.role?.name ?? ''}`}>
               {firstName[0]}
             </span>
-            <a className={styles.pill} href="https://support.cellivo.com" target="_blank" rel="noreferrer">Support</a>
+            <a className={styles.pill} href="https://support.mobixa.com" target="_blank" rel="noreferrer">Support</a>
           </div>
         </header>
 
-        {page === 'Dashboard' ? (
+        {page === 'Settings' ? <BrandSettings user={user} onSaved={(brand) => onUserChange({ ...user, shopName: brand.shopName, tenant: { ...user.tenant, name: brand.shopName, brandSettings: brand } })} /> : page === 'Dashboard' ? (
           <>
             <section className={styles.hero}>
               <div>
